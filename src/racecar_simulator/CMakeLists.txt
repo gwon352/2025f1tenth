@@ -1,0 +1,94 @@
+cmake_minimum_required(VERSION 3.8)
+project(racecar_simulator)
+
+# Compiler-specific options
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# Find dependencies
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(ackermann_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(yaml-cpp REQUIRED)
+find_package(OpenCV REQUIRED)
+find_package(control_msgs REQUIRED)
+
+# Include directories
+include_directories(include)
+
+# Add executables and libraries
+add_executable(simulator src/simulator.cpp)
+add_executable(map_publisher src/map_publisher.cpp)
+add_executable(race_stat src/race_stat.cpp)
+
+add_library(scan_simulator_2d src/scan_simulator_2d.cpp)
+add_library(distance_transform src/distance_transform.cpp)
+add_library(param_loader src/param_loader.cpp)
+
+# Link libraries
+target_link_libraries(simulator scan_simulator_2d param_loader yaml-cpp)
+target_link_libraries(map_publisher yaml-cpp ${OpenCV_LIBS})
+target_link_libraries(scan_simulator_2d distance_transform)
+target_link_libraries(race_stat yaml-cpp)
+
+
+# Link executables to required libraries
+ament_target_dependencies(simulator
+  rclcpp
+  std_msgs
+  geometry_msgs
+  tf2_ros
+  tf2_geometry_msgs
+  ackermann_msgs
+  control_msgs
+  nav_msgs
+  sensor_msgs
+  yaml-cpp
+)
+ament_target_dependencies(map_publisher
+  rclcpp
+  std_msgs
+  geometry_msgs
+  nav_msgs
+  tf2_ros
+  tf2_geometry_msgs
+  yaml-cpp
+)
+ament_target_dependencies(race_stat
+  rclcpp
+  std_msgs
+  geometry_msgs
+  nav_msgs
+  visualization_msgs
+  tf2_ros
+  tf2_geometry_msgs
+  ackermann_msgs
+  yaml-cpp
+)
+
+ament_target_dependencies(param_loader
+  rclcpp
+)
+
+
+# Install executables
+install(TARGETS
+  simulator
+  map_publisher
+  race_stat
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# Install launch directory and include files
+install(DIRECTORY launch maps params DESTINATION share/${PROJECT_NAME}
+  PATTERN "__pycache__" EXCLUDE)
+install(DIRECTORY include/ DESTINATION include/)
+ament_package()

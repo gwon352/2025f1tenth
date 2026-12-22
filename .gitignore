@@ -1,0 +1,26 @@
+# ROS 2 / colcon workspace
+/build/
+/install/
+/log/
+.ros/
+*.bag
+*.db3
+*.mcap
+
+# Local settings and credentials
+.vscode/
+.idea/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+.venv/
+__pycache__/
+*.py[cod]
+
+# Desktop metadata and redundant map exports
+.DS_Store
+Thumbs.db*
+/src/racecar_simulator/maps/f1tenth_racetracks/iccas2025.tar.xz
+/src/racecar_simulator/maps/f1tenth_racetracks/iccas2025/iccas2025_centerline (사본).csv
